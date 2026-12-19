@@ -1,0 +1,193 @@
+{
+  "examples": [
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.ApiVersionAliasParser",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ApiVersionAliasParser#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "742C037800921EC3B4709A7B62A2F2DED4B723BFE3DB604738DAB72EF935689A",
+      "whitespaceSha256": "742C037800921EC3B4709A7B62A2F2DED4B723BFE3DB604738DAB72EF935689A",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.ApplicationBuilderExtensions",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ApplicationBuilderExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "1A5AF39F74F3773E7E9F8AB08CB611214E02C1776BD1F02835DC9C2F61E4A59E",
+      "whitespaceSha256": "1A5AF39F74F3773E7E9F8AB08CB611214E02C1776BD1F02835DC9C2F61E4A59E",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.MapToSemanticApiVersionAttribute",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.MapToSemanticApiVersionAttribute#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "70F477C4CFDBC7AF1F2105D855FD909C0A1BA75DF68EA50716E13E1C07C2C22F",
+      "whitespaceSha256": "70F477C4CFDBC7AF1F2105D855FD909C0A1BA75DF68EA50716E13E1C07C2C22F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersionReader",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersionReader#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9DBA96D695C64B5C4E7EADBBCF42DBEB6F2F6519E54B38225053065C55C14CEB",
+      "whitespaceSha256": "9DBA96D695C64B5C4E7EADBBCF42DBEB6F2F6519E54B38225053065C55C14CEB",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersioningOptions",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersioningOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "341CB635E033D10E74A2054372C4C1E02F43A01C9B410CE86588886999FC959F",
+      "whitespaceSha256": "341CB635E033D10E74A2054372C4C1E02F43A01C9B410CE86588886999FC959F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersion",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersion#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "A273B35E9A6CFDF6B9F5331B4F43D07006E9B7F48EE824216677C741E84E2DA5",
+      "whitespaceSha256": "A273B35E9A6CFDF6B9F5331B4F43D07006E9B7F48EE824216677C741E84E2DA5",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionAttribute",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionAttribute#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9628139FD733D2A7EB1421BECD971CA543620BA1527705B3A00A8E3535A3A76F",
+      "whitespaceSha256": "9628139FD733D2A7EB1421BECD971CA543620BA1527705B3A00A8E3535A3A76F",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionFormatter",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionFormatter#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "7F3BF4288064DCD883546E793DCA1E67B214066105D0AD159B868D395F76663B",
+      "whitespaceSha256": "7F3BF4288064DCD883546E793DCA1E67B214066105D0AD159B868D395F76663B",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionParser",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionParser#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "9E1998BA0CF83E72B487FFE3C7E90766AE19A43D9B7529289A32DF26BE3AD5E0",
+      "whitespaceSha256": "9E1998BA0CF83E72B487FFE3C7E90766AE19A43D9B7529289A32DF26BE3AD5E0",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.ServiceCollectionExtensions",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ServiceCollectionExtensions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "BF582599613F05AB9A4D4E0F5EB2C40E6CAF0809B8DA3AC7A480E8AFC9B2776C",
+      "whitespaceSha256": "BF582599613F05AB9A4D4E0F5EB2C40E6CAF0809B8DA3AC7A480E8AFC9B2776C",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ]
+      }
+    },
+    {
+      "uid": "Codebelt.Extensions.Asp.Versioning.VersionConversionOptions",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.VersionConversionOptions#1",
+      "fenceOrdinal": 1,
+      "sourceSha256": "D10ABDF5066CE6CFDCB274573ABA8999A8AF003C48D2112B2E19F0CEF80FDEE8",
+      "whitespaceSha256": "D10ABDF5066CE6CFDCB274573ABA8999A8AF003C48D2112B2E19F0CEF80FDEE8",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ]
+      }
+    }
+  ]
+}

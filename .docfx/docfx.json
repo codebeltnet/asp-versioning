@@ -11,16 +11,14 @@
       ],
       "dest": "api",
       "memberLayout": "separatePages",
-      "filter": "filterConfig.yml",
-      "properties": {
-        "TargetFramework": "net10.0"
-      }
+      "filter": "filterConfig.yml"
     }
   ],
   "build": {
     "sitemap": {
       "changefreq": "monthly",
-      "baseUrl": "https://asp-versioning.codebelt.net/"},
+      "baseUrl": "https://versioning.codebelt.net/"
+    },
     "xref": [
       "https://docs.cuemon.net/xrefmap.yml",
       "https://github.com/dotnet/docfx/raw/main/.xrefmap.json"
@@ -46,6 +44,11 @@
         "files": [
           "images/**"
         ]
+      },
+      {
+        "files": [
+          "run-actions/**"
+        ]
       }
     ],
     "globalMetadata": {
@@ -68,6 +71,7 @@
     "template": [
       "default",
       "modern",
+      "templates/modern",
       "templates/ms-style"
     ],
     "overwrite": [

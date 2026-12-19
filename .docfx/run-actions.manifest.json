@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "examples": [
+    {
+      "id": "11978c9e78b07e42e2b1cc5a",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionFormatter#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionFormatter",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Asp.Versioning;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var version = new SemanticApiVersion(1, 2, 3, \"alpha\", \"build.5\");\n        var formatter = SemanticApiVersionFormatter.GetInstance(null);\n\n        var displayName = formatter.Format(\"G\", version, null);\n        var groupName = formatter.Format(\"VV'-'S\", version, null);\n\n        Console.WriteLine($\"Display name: {displayName}\"); // 1.2.3-alpha+build.5\n        Console.WriteLine($\"Group name: {groupName}\"); // 1.2-alpha\n    }\n}"
+      }
+    },
+    {
+      "id": "1e01a2907d9e054bf5766068",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionParser#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionParser",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Asp.Versioning;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static void Main()\n    {\n        foreach (var requestedVersion in new[] { \"1.4.2\", \"2.0.0-rc.1+build.7\", \"latest\" })\n        {\n            Console.WriteLine($\"{requestedVersion}: {Describe(requestedVersion)}\");\n        }\n\n        // 1.4.2: Stable API 1.4.2\n        // 2.0.0-rc.1+build.7: Preview API rc.1\n        // latest: Not a semantic version\n    }\n\n    private static string Describe(string requestedVersion)\n    {\n        var parser = new SemanticApiVersionParser();\n        if (!parser.TryParse(requestedVersion, out var apiVersion) || apiVersion is not SemanticApiVersion semanticVersion)\n        {\n            return \"Not a semantic version\";\n        }\n\n        return semanticVersion.Prerelease == null\n            ? $\"Stable API {semanticVersion.MajorVersion}.{semanticVersion.MinorVersion}.{semanticVersion.PatchVersion}\"\n            : $\"Preview API {semanticVersion.Prerelease}\";\n    }\n}"
+      }
+    },
+    {
+      "id": "391b58d6346a3f9479741761",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionAttribute#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersionAttribute",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\n[ApiController]\n[Route(\"orders\")]\n[SemanticApiVersionAttribute(\"2.1.3-rc.1\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpGet]\n    public IActionResult Get()\n    {\n        return HttpContext.RequestedApiVersion is SemanticApiVersion version\n            ? Content($\"patch {version.PatchVersion}, pre-release {version.Prerelease}\")\n            : BadRequest();\n    }\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n        builder.Services.AddControllers();\n        builder.Services.AddRestfulApiVersioning(options => options.DefaultApiVersion = new SemanticApiVersion(1, 0, 0));\n        builder.Services.AddApiVersionParser(SemanticApiVersionParser.Default);\n\n        await using var app = builder.Build();\n        app.MapControllers();\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        using var request = new HttpRequestMessage(HttpMethod.Get, \"/orders\");\n        request.Headers.Add(\"Accept\", \"application/json;v=2.1.3-rc.1\");\n        using var response = await client.SendAsync(request);\n        response.EnsureSuccessStatusCode();\n        Console.WriteLine(await response.Content.ReadAsStringAsync()); // patch 3, pre-release rc.1\n        await app.StopAsync();\n    }\n}"
+      }
+    },
+    {
+      "id": "4fadde0d30185ce3084a0ba3",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ApiVersionAliasParser#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.ApiVersionAliasParser",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "source": "using System;\nusing Asp.Versioning;\nusing Codebelt.Extensions.Asp.Versioning;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var stable = new SemanticApiVersion(1, 2, 0);\n        var next = new SemanticApiVersion(2, 0, 0);\n\n        IApiVersionParser parser = ApiVersionAliasParser.CreateSemanticVersionAlias([stable, next]);\n\n        foreach (var token in new[] { \"1.2\", \"2\", \"3.0\" })\n        {\n            Console.WriteLine($\"{token} -> {parser.Parse(token)}\");\n        }\n\n        // 1.2 -> 1.2.0\n        // 2 -> 2.0.0\n        // 3.0 -> 3.0\n    }\n}"
+      }
+    },
+    {
+      "id": "6456b743439150e82bfd3619",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersionReader#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersionReader",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Asp.Versioning;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var acceptHeaders = new List<string>\n        {\n            \"application/json\",\n            \"application/xml\",\n            \"text/json\",\n            \"text/xml\",\n            \"text/plain\",\n            \"*/*\"\n        };\n\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n        builder.Services.AddApiVersioning(o =>\n        {\n            o.DefaultApiVersion = new ApiVersion(2, 0);\n            o.AssumeDefaultVersionWhenUnspecified = true;\n            o.ApiVersionReader = new RestfulApiVersionReader(acceptHeaders, \"v\");\n        });\n\n        await using var app = builder.Build();\n        var versions = app.NewApiVersionSet()\n            .HasApiVersion(new ApiVersion(1, 0))\n            .HasApiVersion(new ApiVersion(2, 0))\n            .Build();\n        app.MapGet(\"/orders\", (HttpContext context) => context.Response.WriteAsync($\"orders v{context.RequestedApiVersion}\"))\n            .WithApiVersionSet(versions);\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        using var request = new HttpRequestMessage(HttpMethod.Get, \"/orders\");\n        request.Headers.Add(\"Accept\", \"text/html, image/webp, application/signed-exchange;v=b3;q=0.9, application/json;v=1.0\");\n        using var response = await client.SendAsync(request);\n        response.EnsureSuccessStatusCode();\n        Console.WriteLine(await response.Content.ReadAsStringAsync()); // orders v1.0\n        await app.StopAsync();\n    }\n}"
+      }
+    },
+    {
+      "id": "6f14863c0b151f17058e7e9b",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.VersionConversionOptions#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.VersionConversionOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Asp.Versioning;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var assemblyVersion = new Version(1, 2, 3, 4);\n\n        var semanticVersion = SemanticApiVersion.FromVersion(assemblyVersion, (VersionConversionOptions options) =>\n        {\n            options.IncludeRevision = true;\n            options.RevisionIdentifier = \"build\";\n        });\n\n        Console.WriteLine(semanticVersion); // 1.2.3+build.4\n    }\n}"
+      }
+    },
+    {
+      "id": "a9262543caca284f898d833a",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ServiceCollectionExtensions#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.ServiceCollectionExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Asp.Versioning;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var stable = new SemanticApiVersion(1, 0, 0);\n        var next = new SemanticApiVersion(2, 0, 0);\n\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n        builder.Services.AddRestfulApiVersioning(options =>\n        {\n            options.DefaultApiVersion = stable;\n            options.ParameterName = \"version\";\n            options.ReportApiVersions = true;\n            options.UseApiVersionSelector<LowestImplementedApiVersionSelector>();\n        });\n        builder.Services.AddApiVersionParser(ApiVersionAliasParser.CreateSemanticVersionAlias([stable, next]));\n\n        await using var app = builder.Build();\n        var versions = app.NewApiVersionSet().HasApiVersion(stable).HasApiVersion(next).Build();\n        app.MapGet(\"/orders\", (HttpContext context) => context.Response.WriteAsync($\"orders {context.RequestedApiVersion}\"))\n            .WithApiVersionSet(versions);\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        foreach (var accept in new[] { \"application/json\", \"application/json;version=2\", \"application/json;version=2.0.0\" })\n        {\n            using var request = new HttpRequestMessage(HttpMethod.Get, \"/orders\");\n            request.Headers.Add(\"Accept\", accept);\n            using var response = await client.SendAsync(request);\n            response.EnsureSuccessStatusCode();\n            Console.WriteLine($\"{accept} -> {await response.Content.ReadAsStringAsync()}\");\n        }\n        await app.StopAsync();\n\n        // application/json -> orders 1.0.0\n        // application/json;version=2 -> orders 2.0.0\n        // application/json;version=2.0.0 -> orders 2.0.0\n    }\n}"
+      }
+    },
+    {
+      "id": "af32cc9478b796d2fbe9f6d5",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersion#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.SemanticApiVersion",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "source": "using System;\nusing Codebelt.Extensions.Asp.Versioning;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static void Main()\n    {\n        var buildOne = new SemanticApiVersion(1, 2, 3, buildMetadata: \"build.1\");\n        var buildTwo = new SemanticApiVersion(1, 2, 3, buildMetadata: \"build.2\");\n        var preview = new SemanticApiVersion(1, 2, 3, \"rc.1\");\n\n        Console.WriteLine($\"Same precedence: {buildOne.CompareTo(buildTwo) == 0}\"); // True\n        Console.WriteLine($\"Same identity: {buildOne.Equals(buildTwo)}\"); // False\n        Console.WriteLine($\"{preview} before {buildOne}: {preview.CompareTo(buildOne) < 0}\"); // True\n    }\n}"
+      }
+    },
+    {
+      "id": "ca35c10668de9ce17a6f8c8e",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.MapToSemanticApiVersionAttribute#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.MapToSemanticApiVersionAttribute",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Mvc;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\n[ApiController]\n[Route(\"orders\")]\n[SemanticApiVersion(\"1.2.3\")]\n[SemanticApiVersion(\"2.0.0-rc.1\")]\npublic sealed class OrdersController : ControllerBase\n{\n    [HttpGet]\n    [MapToSemanticApiVersionAttribute(\"1.2.3\")]\n    public IActionResult GetStable() => Content(\"stable orders\");\n\n    [HttpGet]\n    [MapToSemanticApiVersionAttribute(\"2.0.0-rc.1\")]\n    public IActionResult GetPreview() => Content(\"preview orders\");\n}\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        AppContext.SetSwitch(\"Microsoft.AspNetCore.Mvc.ApiExplorer.IsEnhancedModelMetadataSupported\", true);\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n        builder.Services.AddControllers();\n        builder.Services.AddRestfulApiVersioning(options => options.DefaultApiVersion = new SemanticApiVersion(1, 2, 3));\n        builder.Services.AddApiVersionParser(SemanticApiVersionParser.Default);\n\n        await using var app = builder.Build();\n        app.MapControllers();\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        foreach (var version in new[] { \"1.2.3\", \"2.0.0-rc.1\" })\n        {\n            using var request = new HttpRequestMessage(HttpMethod.Get, \"/orders\");\n            request.Headers.Add(\"Accept\", $\"application/json;v={version}\");\n            using var response = await client.SendAsync(request);\n            response.EnsureSuccessStatusCode();\n            Console.WriteLine($\"{version}: {await response.Content.ReadAsStringAsync()}\");\n        }\n        await app.StopAsync();\n\n        // 1.2.3: stable orders\n        // 2.0.0-rc.1: preview orders\n    }\n}"
+      }
+    },
+    {
+      "id": "ceb3f45297cb4c69b4c1db77",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersioningOptions#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.RestfulApiVersioningOptions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Collections.Generic;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Asp.Versioning;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.Extensions.DependencyInjection;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n        builder.Services.AddRestfulApiVersioning(options =>\n        {\n            options.DefaultApiVersion = new ApiVersion(1, 0);\n            options.ParameterName = \"v\";\n            options.ReportApiVersions = true;\n            options.ValidAcceptHeaders = new List<string>\n            {\n                \"application/json\",\n                \"text/json\"\n            };\n            options.UseApiVersionSelector<LowestImplementedApiVersionSelector>();\n        });\n\n        await using var app = builder.Build();\n        var versions = app.NewApiVersionSet()\n            .HasApiVersion(new ApiVersion(1, 0))\n            .HasApiVersion(new ApiVersion(2, 0))\n            .Build();\n        app.MapGet(\"/orders\", (HttpContext context) => context.Response.WriteAsync($\"orders v{context.RequestedApiVersion}\"))\n            .WithApiVersionSet(versions);\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        foreach (var accept in new[] { \"application/json\", \"application/json;v=2.0\" })\n        {\n            using var request = new HttpRequestMessage(HttpMethod.Get, \"/orders\");\n            request.Headers.Add(\"Accept\", accept);\n            using var response = await client.SendAsync(request);\n            response.EnsureSuccessStatusCode();\n            var supported = string.Join(\", \", response.Headers.GetValues(\"api-supported-versions\"));\n            Console.WriteLine($\"{accept} -> {await response.Content.ReadAsStringAsync()} (supported: {supported})\");\n        }\n        await app.StopAsync();\n\n        // application/json -> orders v1.0 (supported: 1.0, 2.0)\n        // application/json;v=2.0 -> orders v2.0 (supported: 1.0, 2.0)\n    }\n}"
+      }
+    },
+    {
+      "id": "f1ad7c17cfbfc5aef19588ea",
+      "exampleId": "Codebelt.Extensions.Asp.Versioning.ApplicationBuilderExtensions#1",
+      "uid": "Codebelt.Extensions.Asp.Versioning.ApplicationBuilderExtensions",
+      "fenceOrdinal": 1,
+      "strategy": "standalone",
+      "transports": [
+        "native",
+        "docker"
+      ],
+      "image": "codebeltnet/csrun:10",
+      "manifest": {
+        "schemaVersion": 1,
+        "mode": "console",
+        "framework": "net10.0",
+        "dependsOn": [
+          "Codebelt.Extensions.Asp.Versioning@11.0.0"
+        ],
+        "sdk": "Microsoft.NET.Sdk.Web",
+        "frameworkReferences": [
+          "Microsoft.AspNetCore.App"
+        ],
+        "source": "using System;\nusing System.Linq;\nusing System.Net.Http;\nusing System.Threading.Tasks;\nusing Codebelt.Extensions.Asp.Versioning;\nusing Cuemon.AspNetCore.Http;\nusing Microsoft.AspNetCore.Builder;\nusing Microsoft.AspNetCore.Diagnostics;\nusing Microsoft.AspNetCore.Hosting;\nusing Microsoft.AspNetCore.Http;\nusing Microsoft.Extensions.Logging;\n\nnamespace Examples;\n\npublic class Program\n{\n    public static async Task Main()\n    {\n        var builder = WebApplication.CreateBuilder();\n        builder.WebHost.UseUrls(\"http://127.0.0.1:0\");\n        builder.Logging.ClearProviders();\n\n        await using var app = builder.Build();\n        app.UseExceptionHandler(handler => handler.Run(context =>\n        {\n            var exception = context.Features.Get<IExceptionHandlerFeature>()?.Error as HttpStatusCodeException;\n            context.Response.StatusCode = exception?.StatusCode ?? StatusCodes.Status500InternalServerError;\n            return context.Response.WriteAsync(exception?.Message ?? \"Unexpected failure.\");\n        }));\n        app.UseRestfulApiVersioning(context =>\n        {\n            if (context.Response.StatusCode == StatusCodes.Status406NotAcceptable)\n            {\n                return new NotAcceptableException(\"Request a supported version, for example application/json;v=1.0.\");\n            }\n            return HttpStatusCodeException.TryParse(context.Response.StatusCode, out var mappedException)\n                ? mappedException\n                : new InternalServerErrorException($\"Unmapped status code {context.Response.StatusCode}.\");\n        });\n        app.MapGet(\"/unsupported-version\", context => SetStatusCode(context, StatusCodes.Status406NotAcceptable));\n        app.MapGet(\"/teapot\", context => SetStatusCode(context, StatusCodes.Status418ImATeapot));\n\n        await app.StartAsync();\n        using var client = new HttpClient { BaseAddress = new Uri(app.Urls.Single()) };\n        foreach (var path in new[] { \"/unsupported-version\", \"/teapot\" })\n        {\n            using var response = await client.GetAsync(path);\n            Console.WriteLine($\"{path}: {(int)response.StatusCode} {await response.Content.ReadAsStringAsync()}\");\n        }\n        await app.StopAsync();\n\n        // /unsupported-version: 406 Request a supported version, for example application/json;v=1.0.\n        // /teapot: 500 Unmapped status code 418.\n    }\n\n    private static Task SetStatusCode(HttpContext context, int statusCode)\n    {\n        context.Response.StatusCode = statusCode;\n        return Task.CompletedTask;\n    }\n}"
+      }
+    }
+  ]
+}
