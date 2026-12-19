@@ -9,12 +9,12 @@ For more details, please refer to `PackageReleaseNotes.txt` on a per assembly ba
 
 ## [11.0.1] - 2026-12-19
 
-This is a service update that focuses on package dependencies. It also moves the documentation image to the shared framework-view builder, adds runnable documentation examples, and replaces the CI pipeline with separate verification, release, and deployment workflows. The public API is unchanged.
+This is a patch release that updates package dependencies, moves the documentation image build to the shared DocFX builder, adds runnable documentation examples, and replaces the CI pipeline with separate verification, release, and deployment workflows. The public API is unchanged.
 
 ### Added
 
 - Runnable `csrun` run actions for all 11 API examples through `.docfx/BuildRunActions.ps1`, `.docfx/TestRunActions.ps1`, `.docfx/run-actions.manifest.json`, `.docfx/run-actions.settings.json`, and the `.docfx/templates/modern/public` template layer,
-- DocFX framework-view image and browser layout checks in `.docfx/TestDocfxImage.ps1`,
+- A `.docfx/TestDocfxImage.ps1` script that checks the built documentation site,
 - GitHub Actions workflows for shared verification (`verify.yml`), pull requests (`pr.yml`), prereleases (`prerelease.yml`), releases (`release.yml`), deployment (`deploy.yml`), and release assurance (`assurance.yml`), with NuGet Trusted Publishing from `vX.Y.Z` tags and DocFX completion helper scripts in `.github/scripts`.
 
 ### Changed
@@ -22,11 +22,11 @@ This is a service update that focuses on package dependencies. It also moves the
 - Updated `Cuemon.AspNetCore` and the test dependencies `Cuemon.Extensions.AspNetCore.Mvc`, `Cuemon.Extensions.AspNetCore.Mvc.Formatters.Text.Json`, and `Cuemon.Extensions.AspNetCore.Mvc.Formatters.Xml` from 11.0.0 to 11.0.1,
 - Updated test dependencies `Codebelt.Extensions.AspNetCore.Mvc.Formatters.Newtonsoft.Json` and `Codebelt.Extensions.AspNetCore.Mvc.Formatters.Text.Yaml` from 11.0.0 to 11.0.1, and `Codebelt.Extensions.Xunit.App` from 13.0.0 to 13.0.1,
 - Updated test and analyzer tooling `Codebelt.Coverlet.MTP` from 11.0.0 to 11.1.0, `Microsoft.NET.Test.Sdk` from 18.12.0 to 18.13.0, `xunit.v3` and `xunit.v3.runner.console` from 4.0.3 to 4.0.4, `xunit.runner.visualstudio` from 4.0.1 to 4.0.2, and `SonarAnalyzer.CSharp` from 10.36.0.15337 to 10.38.0.16364,
-- Migrated `.docfx/BuildDocfxImage.ps1` and `.docfx/docfx.json` to the shared `codebeltnet/docfx:2` builder with .NET 11 and .NET 10 framework views,
-- Rewrote the API examples as complete programs with observable output,
-- Updated `service-update.yml`, `trigger-downstream.yml`, and `scorecard.yml` to the shared versions with `ubuntu-26.04` runners, `kebab-case` inputs with legacy dispatch keys, and assurance checks before dispatch,
+- Moved the documentation image build in `.docfx/BuildDocfxImage.ps1` to the shared `codebeltnet/docfx:2` builder, and removed the `TargetFramework` property from `.docfx/docfx.json`,
+- Refreshed the per-type DocFX overwrite pages in `.docfx/api/types` so each page matches the current API and carries its usage example,
+- Updated `service-update.yml`, `trigger-downstream.yml`, and `scorecard.yml` to the shared versions with `ubuntu-26.04` runners, and assurance checks before downstream dispatch,
 - Updated `.github/scripts/bump-nuget.py` to reject versions other than stable MAJOR.MINOR.PATCH,
-- Updated `.github/CONTRIBUTING.md`, `AGENTS.md`, and the `README.md` status badge for the new workflows and documentation build.
+- Updated `.github/CONTRIBUTING.md`, `AGENTS.md`, and the `README.md` badges for the new PR workflow, and added a Greptile badge.
 
 ### Removed
 
@@ -35,7 +35,7 @@ This is a service update that focuses on package dependencies. It also moves the
 
 ### Fixed
 
-- The documentation sitemap pointed to `asp-versioning.codebelt.net`, which does not serve the site; it now uses `versioning.codebelt.net`.
+- The documentation sitemap base URL pointed to `asp-versioning.codebelt.net`; it now uses `versioning.codebelt.net`.
 
 ## [11.0.0] - 2026-11-12
 
@@ -331,6 +331,7 @@ This major release is first and foremost focused on ironing out any wrinkles tha
 - RestfulApiVersionReader class in the Codebelt.Extensions.Asp.Versioning namespace that represents a RESTful API version reader that reads the value from a filtered list of HTTP Accept headers in the request
 - RestfulProblemDetailsFactory class in the Codebelt.Extensions.Asp.Versioning namespace that represents a RESTful implementation of the IProblemDetailsFactory which throws variants of HttpStatusCodeException that needs to be translated accordingly
 
+[11.0.1]: https://github.com/codebeltnet/asp-versioning/compare/v11.0.0...v11.0.1
 [11.0.0]: https://github.com/codebeltnet/asp-versioning/compare/v10.2.5...v11.0.0
 [10.2.5]: https://github.com/codebeltnet/asp-versioning/compare/v10.2.4...v10.2.5
 [10.2.4]: https://github.com/codebeltnet/asp-versioning/compare/v10.2.3...v10.2.4
